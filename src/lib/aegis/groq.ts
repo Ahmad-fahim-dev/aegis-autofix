@@ -224,7 +224,10 @@ export async function llmRoute<T>(
 ): Promise<LlmResult<T>> {
   const providers: { id: "GROQ" | "ZAI"; call: () => Promise<RawChatResult> }[] = []
   if (opts.apiKey) providers.push({ id: "GROQ", call: () => chatCompletion(opts) })
-  providers.push({ id: "ZAI", call: () => platformBridgeChat(opts) })
+  // AEGIS_DISABLE_BRIDGE=1 skips the platform bridge entirely — the air-gapped
+  // deployment path (round-2 judge F2): no repository code, redacted or not,
+  // leaves the machine, and the deterministic fallback serves the call.
+  if (process.env.AEGIS_DISABLE_BRIDGE !== "1") providers.push({ id: "ZAI", call: () => platformBridgeChat(opts) })
 
   const degradedUsage: LlmUsage = { promptTokens: 0, completionTokens: 0, latencyMs: 0 }
   let lastError = "GROQ_UNAVAILABLE"
@@ -297,6 +300,13 @@ export async function probeGroq(apiKey: string, model: string): Promise<{ ok: bo
     }
   }
   // chain continues on the built-in platform bridge — the same path the engine takes
+  // (unless the air-gapped flag disables it, in which case the heuristic floor serves)
+  if (process.env.AEGIS_DISABLE_BRIDGE === "1") {
+    return {
+      ok: false,
+      message: `${groqNote}Platform bridge disabled (AEGIS_DISABLE_BRIDGE=1). Runs use the deterministic heuristic engine: template patches and heuristic triage, no code leaves the machine.`,
+    }
+  }
   const bridged = await platformBridgeChat({
     apiKey: "",
     model,

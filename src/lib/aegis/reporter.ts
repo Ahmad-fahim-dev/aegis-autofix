@@ -108,7 +108,7 @@ export function buildMarkdownReport(input: ReportInput): string {
   )
   lines.push(`- **${suppressed.length} probable false positives suppressed** (${suppressionRate}% of detections), each with recorded reasoning and confidence.`)
   if (input.mode === "AUTO_FIX") {
-    lines.push(`- **${verified.length} verified fixes** (auto-fix rate ${autoFixRate}% of eligible findings; target ≥ 40%).`)
+    lines.push(`- **${verified.length} sandbox-passed fixes** (auto-fix rate ${autoFixRate}% of eligible findings; target ≥ 40%).`)
     lines.push(`- ${escalated.length} finding(s) escalated to the human review queue.`)
     lines.push(`- Every mutation passed the sandbox gate: apply → tests (repo pytest suite; py_compile fallback) → targeted re-scan → policy check.`)
   } else {
@@ -223,7 +223,7 @@ export function buildMarkdownReport(input: ReportInput): string {
       }
       if (f.finalPatch) {
         lines.push("")
-        lines.push("**Verified patch**")
+        lines.push("**Sandbox-passed patch** — applied, tested, re-scanned and policy-gated in the sandbox")
         lines.push("")
         lines.push("```diff")
         for (const e of f.finalPatch.edits) {
@@ -316,7 +316,7 @@ export function buildPrPayload(input: ReportInput): { title: string; body: strin
   lines.push("")
   lines.push("---")
   lines.push(
-    "_Branch protection: AEGIS pushes to a remediation branch only. Escalated findings (budget exhaustion, protected paths, no safe template) are tracked in the review queue with full attempt history._",
+    `_Branch protection: AEGIS pushes to a remediation branch only. Escalated findings (budget exhaustion, protected paths, no safe template) are tracked in the review queue with full attempt history._`,
   )
   return { title: `AEGIS security fixes (${verified.length} verified)`, body: lines.join("\n") }
 }
