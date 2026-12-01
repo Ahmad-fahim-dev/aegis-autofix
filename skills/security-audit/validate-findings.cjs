@@ -212,7 +212,7 @@ function collectDataLimitErrors(value, location = "$data") {
     const current = stack.pop();
     if (current.value === null || typeof current.value !== "object") continue;
     if (current.depth > LIMITS.nestingDepth) {
-      return [escapeUnsafeDiagnosticCharacters(`${current.location}: input exceeds ${LIMITS.nestingDepth} level nesting depth limit`)];
+      return [escapeUnsafeDiagnosticCharacters(`${current.location}: exceeds ${LIMITS.nestingDepth} level nesting depth limit`)];
     }
     if (seen.has(current.value)) {
       return [escapeUnsafeDiagnosticCharacters(`${current.location}: input must not contain repeated or cyclic object references`)];
@@ -221,7 +221,7 @@ function collectDataLimitErrors(value, location = "$data") {
 
     if (Array.isArray(current.value)) {
       if (current.value.length > LIMITS.arrayItems) {
-        return [escapeUnsafeDiagnosticCharacters(`${current.location}: input exceeds ${LIMITS.arrayItems} item array limit`)];
+        return [escapeUnsafeDiagnosticCharacters(`${current.location}: exceeds ${LIMITS.arrayItems} item array limit`)];
       }
       for (let index = current.value.length - 1; index >= 0; index--) {
         const child = current.value[index];

@@ -85,7 +85,7 @@ function tokenUses(text, name) {
 }
 
 function tokensOf(text) {
-  return new Set(text.split(/[\s"'“”‘’()\[\]<>]+/).map((token) => token.replace(/^[*:@$#%]+|(?<![*.,;:!?])[*.,;:!?]+$/g, '')).filter(Boolean));
+  return new Set(text.split(/[\s"'“”‘’()[\]<>]+/).map((token) => token.replace(/^[*:@$#%]+|(?<![*.,;:!?])[*.,;:!?]+$/g, '')).filter(Boolean));
 }
 
 // A copy of a name that was cut short, typed with another case or given a new ending.
