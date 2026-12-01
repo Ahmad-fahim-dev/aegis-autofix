@@ -22,7 +22,7 @@ export interface FunctionBlock {
 /** Extract python function blocks (def at any indent) for context-aware rules. */
 export function extractFunctionBlocks(lines: string[]): FunctionBlock[] {
   const blocks: FunctionBlock[] = []
-  const defRe = /^(\s*)def\s+([A-Za-z_][\w]*)\s*\(/ 
+  const defRe = /^(\s*)def\s+([A-Za-z_][\w]*)\s*\(/
   for (let i = 0; i < lines.length; i++) {
     const m = defRe.exec(lines[i])
     if (!m) continue
