@@ -156,7 +156,7 @@ function preflightJsonText(contents) {
   function countValue() {
     totalValues++;
     if (totalValues > LIMITS.preflightValues) {
-      fail(`input exceeds ${LIMITS.preflightValues} total value limit`);
+      fail(`exceeds ${LIMITS.preflightValues} total value limit`);
     }
   }
 
@@ -173,8 +173,8 @@ function preflightJsonText(contents) {
       const limit = container.topLevel ? MAX_UNITS : LIMITS.collectionItems;
       if (container.items > limit) {
         fail(container.topLevel
-          ? `input exceeds ${limit} top-level unit limit`
-          : `input exceeds ${limit} item array limit`);
+          ? `exceeds ${limit} top-level unit limit`
+          : `exceeds ${limit} item array limit`);
       }
       container.state = "commaOrEnd";
     } else {
@@ -190,7 +190,7 @@ function preflightJsonText(contents) {
         (container.state === "firstKeyOrEnd" || container.state === "key")) {
       container.fields++;
       if (container.fields > LIMITS.objectFields) {
-        fail(`input exceeds ${LIMITS.objectFields} field object limit`);
+        fail(`exceeds ${LIMITS.objectFields} field object limit`);
       }
       container.state = "colon";
     } else {
@@ -202,7 +202,7 @@ function preflightJsonText(contents) {
   function beginContainer(type) {
     beginValue();
     if (containers.length >= LIMITS.nestingDepth) {
-      fail(`input exceeds nesting depth limit ${LIMITS.nestingDepth}`);
+      fail(`exceeds nesting depth limit ${LIMITS.nestingDepth}`);
     }
     containers.push(type === "array"
       ? { type, state: "firstValueOrEnd", items: 0, topLevel: containers.length === 0 }
@@ -215,7 +215,7 @@ function preflightJsonText(contents) {
     const canClose = type === "array"
       ? container.state === "firstValueOrEnd" || container.state === "commaOrEnd"
       : container.state === "firstKeyOrEnd" || container.state === "commaOrEnd";
-    if (!canClose) fail(`input has malformed JSON ${type} structure`);
+    if (!canClose) fail(`has malformed JSON ${type} structure`);
     containers.pop();
   }
 
@@ -269,9 +269,9 @@ function preflightJsonText(contents) {
     }
   }
 
-  if (inString) fail("input has an unterminated JSON string");
-  if (containers.length > 0) fail("input has truncated JSON structure");
-  if (rootState !== "end") fail("input has no JSON value");
+  if (inString) fail("has an unterminated JSON string");
+  if (containers.length > 0) fail("has truncated JSON structure");
+  if (rootState !== "end") fail("has no JSON value");
 }
 
 function preflightDocument(root) {
@@ -283,19 +283,19 @@ function preflightDocument(root) {
     const { value, depth, location } = stack.pop();
     visited++;
     if (visited > LIMITS.preflightValues) {
-      errors.push(`$: input exceeds ${LIMITS.preflightValues} total values`);
+      errors.push(`$: exceeds ${LIMITS.preflightValues} total values`);
       return errors;
     }
     if (value === null || typeof value !== "object") continue;
     if (depth >= LIMITS.nestingDepth) {
-      errors.push(`${location}: input exceeds nesting depth limit ${LIMITS.nestingDepth}`);
+      errors.push(`${location}: exceeds nesting depth limit ${LIMITS.nestingDepth}`);
       return errors;
     }
 
     if (Array.isArray(value)) {
       const limit = location === "$" ? MAX_UNITS : MAX_LIST_ITEMS;
       if (value.length > limit) {
-        errors.push(`${location}: input exceeds ${limit} entries`);
+        errors.push(`${location}: exceeds ${limit} entries`);
         return errors;
       }
       for (let index = value.length - 1; index >= 0; index--) {
@@ -306,7 +306,7 @@ function preflightDocument(root) {
 
     const keys = Object.keys(value);
     if (keys.length > LIMITS.objectFields) {
-      errors.push(`${location}: input exceeds ${LIMITS.objectFields} object fields`);
+      errors.push(`${location}: exceeds ${LIMITS.objectFields} object fields`);
       return errors;
     }
     for (let index = keys.length - 1; index >= 0; index--) {
@@ -404,7 +404,7 @@ function validateStringArray(value, location, errors, options = {}) {
     return;
   }
   if (!allowEmpty && value.length === 0) errors.push(`${location}: must not be empty`);
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: input exceeds ${MAX_LIST_ITEMS} entries`);
+  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);
   const seen = new Set();
   value.slice(0, MAX_LIST_ITEMS).forEach((entry, index) => {
     const entryLocation = `${location}[${index}]`;
@@ -423,7 +423,7 @@ function validateChecks(value, location, errors) {
     errors.push(`${location}: expected array`);
     return;
   }
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: input exceeds ${MAX_LIST_ITEMS} entries`);
+  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);
   value.slice(0, MAX_LIST_ITEMS).forEach((check, index) => {
     const base = `${location}[${index}]`;
     if (!isObject(check)) {
@@ -473,7 +473,7 @@ function validateExcludedBlocks(value, location, errors) {
     errors.push(`${location}: expected array`);
     return;
   }
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: input exceeds ${MAX_LIST_ITEMS} entries`);
+  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);
   const seen = new Set();
   value.slice(0, MAX_LIST_ITEMS).forEach((entry, index) => {
     const base = `${location}[${index}]`;
@@ -570,7 +570,7 @@ function validateAttempts(value, unit, base, errors) {
     errors.push(`${base}.attempts: expected array`);
     return;
   }
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${base}.attempts: input exceeds ${MAX_LIST_ITEMS} entries`);
+  if (value.length > MAX_LIST_ITEMS) errors.push(`${base}.attempts: exceeds ${MAX_LIST_ITEMS} entries`);
 
   const priorOwners = new Set();
   const priorArtifacts = new Set();
@@ -765,7 +765,7 @@ function validateDocument(ledger) {
     return errors;
   }
   if (ledger.length > MAX_UNITS) {
-    errors.push(`$: input exceeds ${MAX_UNITS} coverage units`);
+    errors.push(`$: exceeds ${MAX_UNITS} coverage units`);
     return errors;
   }
 
