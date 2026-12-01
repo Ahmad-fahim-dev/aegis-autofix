@@ -1,15 +1,24 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
 # dependencies
-node_modules/
-.pnp
+node_modules
+/.pnp
 .pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
 # testing
-coverage/
+/coverage
 
 # next.js
-.next/
-out/
-build/
+/.next/
+/out/
+
+# production
+/build
 
 # misc
 .DS_Store
@@ -21,29 +30,39 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files — never commit secrets
-.env
-.env.*
+# env files (can opt-in for committing if needed)
+.env*
 !.env.example
 
 # vercel
-.vercel/
+.vercel
+
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# logs
+local-*
+.claude/*
+!.claude/skills
+.z-ai-config
 *.log
+dev.log
+dev.out.log
+test
+prompt
 
-# runtime state — never version the SQLite store or scan evidence
+server.log
+# Skills directory — the vendored Cloudflare security-audit skill IS tracked
+# (package.json test scripts run its validators), the environment's other
+# skills are not part of the project.
+/skills/*
+!/skills/security-audit/
+# --- security hardening (audit run-1) ---
+# runtime state and scan evidence — never version the SQLite store
 db/
 *.db
 *.db-journal
 *.sqlite
 
-# vendored skill (not redistributed — see CONTRIBUTING.md)
-/skills/
-
-# self-audit artifacts
+# AEGIS skill-audit artifacts (runtime output of the vendored Cloudflare skill)
 /.aegis-audit/
