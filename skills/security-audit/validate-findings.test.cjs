@@ -596,7 +596,7 @@ test("keeps shared helpers aligned with the coverage-ledger validator", () => {
   const pathCorpus = [
     "src/handler.js",
     "src/caf\u00e9/handler.js",
-    "src/日本語/файл.ts",
+    "src/\u65e5\u672c\u8a9e/\u0444\u0430\u0439\u043b.ts",
     "src/cloc\u212a$.txt",
     "src/CLOCK$.txt",
     "src/con.txt",
