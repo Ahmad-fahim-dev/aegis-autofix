@@ -363,10 +363,10 @@ test("rejects unsafe source paths", () => {
 test("accepts legitimate Unicode source paths and prose", () => {
   const finding = confirmed();
   finding.title = "Finding \ud83d\ude00 cafe\u0301";
-  finding.trace[0].file = "src/\u65e5\u672c\u8a9e/cafe\u0301-\ud83d\ude00.ts";
-  finding.evidence[0].file = "src/ma\u00f1ana/\u0444\u0430\u0439\u043b.ts";
+  finding.trace[0].file = "src/日本語/cafe\u0301-\ud83d\ude00.ts";
+  finding.evidence[0].file = "src/mañana/файл.ts";
   finding.remediation.code_changes = [{
-    file_name: "src/\u4fee\u6b63/\u00e9xito.ts",
+    file_name: "src/修正/éxito.ts",
     fixed_code: "replacement",
   }];
   assert.deepEqual(errorsFor([finding]), []);
@@ -596,7 +596,7 @@ test("keeps shared helpers aligned with the coverage-ledger validator", () => {
   const pathCorpus = [
     "src/handler.js",
     "src/caf\u00e9/handler.js",
-    "src/\u65e5\u672c\u8a9e/\u0444\u0430\u0439\u043b.ts",
+    "src/日本語/файл.ts",
     "src/cloc\u212a$.txt",
     "src/CLOCK$.txt",
     "src/con.txt",

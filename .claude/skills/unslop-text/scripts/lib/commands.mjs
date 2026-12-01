@@ -426,7 +426,7 @@ export function main(argv) {
     console.log(commandHelp(command, helpContext()));
     return 0;
   }
-  const andler, options] = entry;
+  const [handler, options] = entry;
   const args = parseArgs(rest, { known: options, command });
   if (args.positional.filter((word) => word === '-').length > 1) throw new UsageError(`${command} cannot read stdin twice. Save one of the texts to a file and give "-" for the other`);
   if (TAKE_NO_ARGUMENTS.has(command) && args.positional.length) throw new UsageError(`${command} takes no arguments, but got "${args.positional[0]}"`);
