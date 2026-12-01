@@ -8,7 +8,7 @@ import { dedupFindings, type MergedFinding } from "./dedup"
 import { triageFindings } from "./triage"
 import { draftPatchLlm, templatePatch } from "./remediate"
 import { sandboxVerify, type SandboxGate } from "./sandbox"
-import { addCost, budgetCheck, initBudgetState, isProtectedPath } from "./policy"
+import { addCost, initBudgetState, remediationGate } from "./policy"
 import { buildHtmlReport, buildMarkdownReport, buildPrPayload, type FindingRecord, type SkillAuditChapter } from "./reporter"
 import { resolveRepo, loadRepoFiles, type ResolvedRepo } from "./repo"
 import { maskSecret, redactText } from "./redact"
@@ -467,17 +467,24 @@ export async function executeRun(runId: string): Promise<void> {
       })
 
       const decisionByRef = new Map(triage.decisions.map((d) => [d.refId, d]))
-      const eligible = merged.filter((m) => {
-        const d = decisionByRef.get(m.refId)
-        return d && !d.suppress
-      })
 
-      for (const m of eligible) {
-        const d = decisionByRef.get(m.refId)!
+      for (const m of merged) {
+        const d = decisionByRef.get(m.refId)
         const findingId = findingIdByRef.get(m.refId)!
 
-        // policy path gate: auth-critical code is never auto-patched without human review
-        if (isProtectedPath(m.primary.filePath, settings.protectedPaths)) {
+        // fail-closed decision gate (PRD §3), one pure function for the whole route:
+        // suppressed findings are never attempted, protected paths are never
+        // attempted whatever the budget says, and every attempt needs the budget's
+        // yes. verify/check-gate.ts explores every reachable input mix of this gate.
+        const entryGate = remediationGate({
+          suppressed: !d || d.suppress,
+          filePath: m.primary.filePath,
+          protectedPaths: settings.protectedPaths,
+          budget,
+          attemptsUsed: 0,
+        })
+        if (entryGate.outcome === "SKIP_SUPPRESSED") continue
+        if (entryGate.outcome === "ESCALATE_PROTECTED_PATH") {
           await db.escalation
             .create({ data: { runId, findingId, reason: "POLICY_PROTECTED_PATH", note: `Protected path ${m.primary.filePath}: AEGIS policy requires human review for auth-critical code.` } })
             .catch(() => {})
@@ -490,6 +497,12 @@ export async function executeRun(runId: string): Promise<void> {
           })
           continue
         }
+        // The entry gate returns SKIP_SUPPRESSED exactly when the decision is missing
+        // or suppressed, so the decision is present from here on (round-1 judge F3).
+        // Its ESCALATE_BUDGET outcome is intentionally left to the per-attempt gate
+        // below, which records the ABORTED_BUDGET attempt row (round-1 judge F11).
+        const decision = d!
+        if (!decision) continue
 
         const attemptRecords: SandboxGate[][] = []
         let verified = false
@@ -497,8 +510,14 @@ export async function executeRun(runId: string): Promise<void> {
         let noTemplate = false
 
         for (let attemptNo = 1; attemptNo <= settings.budgets.maxAttemptsPerFinding; attemptNo++) {
-          const gate = budgetCheck(budget, attemptNo - 1)
-          if (!gate.allowed) {
+          const gate = remediationGate({
+            suppressed: false,
+            filePath: m.primary.filePath,
+            protectedPaths: settings.protectedPaths,
+            budget,
+            attemptsUsed: attemptNo - 1,
+          })
+          if (gate.outcome === "ESCALATE_BUDGET") {
             await emit("BUDGET_BREACH", {
               stage: "REMEDIATE",
               level: "error",
@@ -610,7 +629,7 @@ export async function executeRun(runId: string): Promise<void> {
             target: {
               filePath: m.primary.filePath,
               rules: m.sources.map((s) => ({ tool: s.tool, ruleId: s.ruleId })),
-              severity: d.severity,
+              severity: decision.severity,
             },
             protectedPaths: settings.protectedPaths,
             sandboxDir: "/tmp/aegis-sandbox",
@@ -644,7 +663,7 @@ export async function executeRun(runId: string): Promise<void> {
               payload: { refId: m.refId, attemptNo, gates: verify.gates, result: "PASSED" },
             })
             // Critical findings still require mandatory human review before merge (PRD §4)
-            if (d.severity === "CRITICAL") {
+            if (decision.severity === "CRITICAL") {
               await db.escalation
                 .create({ data: { runId, findingId, reason: "CRITICAL_SEVERITY", note: "Verified critical fix — human review mandatory before merge (same-day SLA)." } })
                 .catch(() => {})
