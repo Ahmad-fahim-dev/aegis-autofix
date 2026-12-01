@@ -149,7 +149,7 @@ export function Dashboard({
               <div className="min-w-0">
                 <div className="text-xs text-zinc-500">Target scope</div>
                 <div className="font-mono text-xs leading-snug break-words text-zinc-200">
-                  {run?.repoName ?? "no run selected"} @ {(run?.commitSha ?? "——————").slice(0, 7)}
+                  {run?.repoName ?? "no run selected"} @ {(run?.commitSha ?? "———————").slice(0, 7)}
                 </div>
               </div>
             </div>
