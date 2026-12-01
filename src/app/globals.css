@@ -1,0 +1,1087 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   AEGIS — CRT TERMINAL design system
+   Two phosphor schemes on near-black glass:
+     :root = PHOSPHOR  (green CRT — classic hacker console)
+     .dark = MIDNIGHT  (Windows Terminal "Campbell" scheme)
+   Everything monospace, square-cornered, 1px-bordered, with
+   scanlines + vignette layered over the whole screen.
+   Legacy class names (.gh-*) are kept — only their skin
+   changed from GitHub Primer to terminal.
+   ============================================================ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+
+  /* square corners everywhere — terminals don't do rounded */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+
+  /* zinc scale remapped onto the phosphor grays of the active
+     scheme — utilities authored for the old dark console keep
+     resolving (50 lightest … 950 deepest) */
+  --color-zinc-50: var(--zinc-50);
+  --color-zinc-100: var(--zinc-100);
+  --color-zinc-200: var(--zinc-200);
+  --color-zinc-300: var(--zinc-300);
+  --color-zinc-400: var(--zinc-400);
+  --color-zinc-500: var(--zinc-500);
+  --color-zinc-600: var(--zinc-600);
+  --color-zinc-700: var(--zinc-700);
+  --color-zinc-800: var(--zinc-800);
+  --color-zinc-900: var(--zinc-900);
+  --color-zinc-950: var(--zinc-950);
+
+  /* functional accents — emerald success · red danger ·
+     amber attention · cyan accent · violet agent/LLM */
+  --color-emerald-200: var(--emerald-200);
+  --color-emerald-300: var(--emerald-300);
+  --color-emerald-400: var(--emerald-400);
+  --color-emerald-500: var(--emerald-500);
+  --color-emerald-600: var(--emerald-600);
+  --color-emerald-700: var(--emerald-700);
+  --color-emerald-800: var(--emerald-800);
+  --color-emerald-900: var(--emerald-900);
+  --color-emerald-950: var(--emerald-950);
+  --color-red-200: var(--red-200);
+  --color-red-300: var(--red-300);
+  --color-red-400: var(--red-400);
+  --color-red-500: var(--red-500);
+  --color-red-600: var(--red-600);
+  --color-red-700: var(--red-700);
+  --color-red-800: var(--red-800);
+  --color-red-900: var(--red-900);
+  --color-red-950: var(--red-950);
+  --color-amber-200: var(--amber-200);
+  --color-amber-300: var(--amber-300);
+  --color-amber-400: var(--amber-400);
+  --color-amber-500: var(--amber-500);
+  --color-amber-600: var(--amber-600);
+  --color-amber-700: var(--amber-700);
+  --color-amber-800: var(--amber-800);
+  --color-amber-900: var(--amber-900);
+  --color-amber-950: var(--amber-950);
+  --color-cyan-300: var(--cyan-300);
+  --color-cyan-400: var(--cyan-400);
+  --color-cyan-500: var(--cyan-500);
+  --color-cyan-600: var(--cyan-600);
+  --color-violet-300: var(--violet-300);
+  --color-violet-400: var(--violet-400);
+  --color-violet-500: var(--violet-500);
+  --color-violet-600: var(--violet-600);
+  --color-teal-400: var(--teal-400);
+  --color-orange-400: var(--orange-400);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+}
+
+/* ---------- PHOSPHOR — green CRT (default scheme) ---------- */
+
+:root {
+  --radius: 0;
+  --background: #020a06;
+  --foreground: #b9f5cd;
+  --card: #04130b;
+  --card-foreground: #b9f5cd;
+  --popover: #061c10;
+  --popover-foreground: #b9f5cd;
+  --primary: #26e962;
+  --primary-foreground: #02120a;
+  --secondary: #0a2415;
+  --secondary-foreground: #a8edb9;
+  --muted: #0a2415;
+  --muted-foreground: #3e9c5a;
+  --accent: #0d2f1a;
+  --accent-foreground: #b9f5cd;
+  --destructive: #ff5d5d;
+  --border: #1b4a2d;
+  --input: #1b4a2d;
+  --ring: #3fe8cc;
+  --chart-1: #3fe8cc;
+  --chart-2: #3aff78;
+  --chart-3: #ffc233;
+  --chart-4: #d08cff;
+  --chart-5: #ff5d5d;
+  --sidebar: #04130b;
+  --sidebar-foreground: #b9f5cd;
+  --sidebar-primary: #26e962;
+  --sidebar-primary-foreground: #02120a;
+  --sidebar-accent: #0a2415;
+  --sidebar-accent-foreground: #b9f5cd;
+  --sidebar-border: #1b4a2d;
+  --sidebar-ring: #3fe8cc;
+
+  /* semantic extras */
+  --canvas: #04130b;
+  --canvas-subtle: #0a2415;
+  --fg-muted: #3e9c5a;
+  --fg-subtle: #2c7a45;
+  --accent-fg: #3fe8cc;
+  --accent-subtle: rgba(63, 232, 204, 0.14);
+  --success-fg: #3aff78;
+  --success-subtle: rgba(58, 255, 120, 0.14);
+  --attention-fg: #ffc233;
+  --attention-subtle: rgba(255, 194, 51, 0.14);
+  --danger-fg: #ff5d5d;
+  --danger-subtle: rgba(255, 93, 93, 0.15);
+  --done-fg: #d08cff;
+  --done-subtle: rgba(208, 140, 255, 0.14);
+
+  /* terminal titlebar / statusbar chrome */
+  --gh-header-bg: #010806;
+  --gh-header-fg: #b9f5cd;
+  --gh-header-muted: #3e9c5a;
+  --gh-header-hover: rgba(58, 255, 120, 0.07);
+  --gh-header-search-bg: rgba(58, 255, 120, 0.04);
+  --gh-header-search-border: #1b4a2d;
+  --gh-tab-underline: #3aff78;
+
+  /* buttons */
+  --btn-bg: #082415;
+  --btn-hover-bg: #0d2f1a;
+  --btn-border: #1c5330;
+  --btn-hover-border: #2c7a45;
+  --btn-inner-shadow: transparent;
+  --btn-primary-bg: #0d3d22;
+  --btn-primary-hover: #145230;
+  --btn-primary-border: #2c7a45;
+  --btn-primary-inner-shadow: transparent;
+
+  /* counters */
+  --counter-bg: rgba(58, 255, 120, 0.12);
+
+  /* phosphor zinc ramp */
+  --zinc-50: #eafff1;
+  --zinc-100: #d2fde2;
+  --zinc-200: #a8edb9;
+  --zinc-300: #7fd897;
+  --zinc-400: #58bd75;
+  --zinc-500: #3e9c5a;
+  --zinc-600: #2c7a45;
+  --zinc-700: #1c5330;
+  --zinc-800: #113722;
+  --zinc-900: #081f12;
+  --zinc-950: #04130b;
+
+  /* accent ramps */
+  --emerald-200: #7bffa4;
+  --emerald-300: #5cff8d;
+  --emerald-400: #3aff78;
+  --emerald-500: #26e962;
+  --emerald-600: #1fcf53;
+  --emerald-700: #17a642;
+  --emerald-800: #0d3d1f;
+  --emerald-900: #0a3019;
+  --emerald-950: #062412;
+  --red-200: #ffb3ba;
+  --red-300: #ff8b96;
+  --red-400: #ff5d5d;
+  --red-500: #ff3f3f;
+  --red-600: #e02929;
+  --red-700: #b81f1f;
+  --red-800: #3d1010;
+  --red-900: #300c0c;
+  --red-950: #240909;
+  --amber-200: #ffe08a;
+  --amber-300: #ffd45f;
+  --amber-400: #ffc233;
+  --amber-500: #f0ae1a;
+  --amber-600: #d19612;
+  --amber-700: #a8770e;
+  --amber-800: #3d2c08;
+  --amber-900: #322307;
+  --amber-950: #271b05;
+  --cyan-300: #7df5e0;
+  --cyan-400: #3fe8cc;
+  --cyan-500: #1fd4b8;
+  --cyan-600: #17b09a;
+  --violet-300: #e3b8ff;
+  --violet-400: #d08cff;
+  --violet-500: #b96bff;
+  --violet-600: #a04df5;
+  --teal-400: #2ee6d0;
+  --orange-400: #ffb35c;
+
+  /* CRT layer colors */
+  --crt-grid: rgba(58, 255, 120, 0.03);
+  --sel-bg: #26e962;
+  --sel-fg: #02120a;
+}
+
+/* ---------- MIDNIGHT — Windows Terminal Campbell (dark scheme) ---------- */
+
+.dark {
+  --background: #0c1016;
+  --foreground: #d8dee8;
+  --card: #10161e;
+  --card-foreground: #d8dee8;
+  --popover: #131a23;
+  --popover-foreground: #d8dee8;
+  --primary: #16c60c;
+  --primary-foreground: #06130a;
+  --secondary: #151d27;
+  --secondary-foreground: #c5d1dc;
+  --muted: #151d27;
+  --muted-foreground: #5f7086;
+  --accent: #1a2430;
+  --accent-foreground: #d8dee8;
+  --destructive: #f06575;
+  --border: #2a3644;
+  --input: #2a3644;
+  --ring: #61d6d6;
+  --chart-1: #61d6d6;
+  --chart-2: #3ce85f;
+  --chart-3: #f2d25c;
+  --chart-4: #cf8bf2;
+  --chart-5: #f06575;
+  --sidebar: #10161e;
+  --sidebar-foreground: #d8dee8;
+  --sidebar-primary: #16c60c;
+  --sidebar-primary-foreground: #06130a;
+  --sidebar-accent: #1a2430;
+  --sidebar-accent-foreground: #d8dee8;
+  --sidebar-border: #2a3644;
+  --sidebar-ring: #61d6d6;
+
+  --canvas: #10161e;
+  --canvas-subtle: #151d27;
+  --fg-muted: #5f7086;
+  --fg-subtle: #49596c;
+  --accent-fg: #61d6d6;
+  --accent-subtle: rgba(97, 214, 214, 0.14);
+  --success-fg: #3ce85f;
+  --success-subtle: rgba(60, 232, 95, 0.14);
+  --attention-fg: #f2d25c;
+  --attention-subtle: rgba(242, 210, 92, 0.14);
+  --danger-fg: #f06575;
+  --danger-subtle: rgba(240, 101, 117, 0.15);
+  --done-fg: #cf8bf2;
+  --done-subtle: rgba(207, 139, 242, 0.14);
+
+  --gh-header-bg: #080b10;
+  --gh-header-fg: #d8dee8;
+  --gh-header-muted: #5f7086;
+  --gh-header-hover: rgba(97, 214, 214, 0.07);
+  --gh-header-search-bg: rgba(97, 214, 214, 0.05);
+  --gh-header-search-border: #2a3644;
+  --gh-tab-underline: #61d6d6;
+
+  --btn-bg: #151d27;
+  --btn-hover-bg: #1a2430;
+  --btn-border: #2a3644;
+  --btn-hover-border: #3a4a5c;
+  --btn-inner-shadow: transparent;
+  --btn-primary-bg: #0f3d1a;
+  --btn-primary-hover: #145022;
+  --btn-primary-border: #1f7a35;
+  --btn-primary-inner-shadow: transparent;
+
+  --counter-bg: rgba(97, 214, 214, 0.12);
+
+  --zinc-50: #f2f6fa;
+  --zinc-100: #dfe7ee;
+  --zinc-200: #c5d1dc;
+  --zinc-300: #9dadc0;
+  --zinc-400: #78899e;
+  --zinc-500: #5f7086;
+  --zinc-600: #49596c;
+  --zinc-700: #344152;
+  --zinc-800: #232e3b;
+  --zinc-900: #161d27;
+  --zinc-950: #0c1016;
+
+  --emerald-200: #9cfba8;
+  --emerald-300: #6bf583;
+  --emerald-400: #3ce85f;
+  --emerald-500: #16c60c;
+  --emerald-600: #22b34a;
+  --emerald-700: #1a8f3a;
+  --emerald-800: #0c2e14;
+  --emerald-900: #0a250f;
+  --emerald-950: #071b0a;
+  --red-200: #ffb3ba;
+  --red-300: #ff8b96;
+  --red-400: #f06575;
+  --red-500: #e74856;
+  --red-600: #c93644;
+  --red-700: #a02c38;
+  --red-800: #3a0f14;
+  --red-900: #2f0c10;
+  --red-950: #240909;
+  --amber-200: #fdf2b3;
+  --amber-300: #fbe68a;
+  --amber-400: #f2d25c;
+  --amber-500: #d9b53a;
+  --amber-600: #bd9a2e;
+  --amber-700: #977824;
+  --amber-800: #332a0c;
+  --amber-900: #292109;
+  --amber-950: #1f1906;
+  --cyan-300: #8fe8e8;
+  --cyan-400: #61d6d6;
+  --cyan-500: #3a96dd;
+  --cyan-600: #2f86c4;
+  --violet-300: #e0b9fa;
+  --violet-400: #cf8bf2;
+  --violet-500: #b363e8;
+  --violet-600: #9a4fd6;
+  --teal-400: #4fd8d4;
+  --orange-400: #ffa35c;
+
+  --crt-grid: rgba(97, 214, 214, 0.024);
+  --sel-bg: #61d6d6;
+  --sel-fg: #081313;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* faint phosphor grid behind the whole console */
+    background-image:
+      linear-gradient(var(--crt-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--crt-grid) 1px, transparent 1px);
+    background-size: 34px 34px;
+  }
+  ::selection {
+    background: var(--sel-bg);
+    color: var(--sel-fg);
+  }
+}
+
+/* ---------- CRT layers — scanlines + vignette over the whole screen ---------- */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.16) 0px,
+    rgba(0, 0, 0, 0.16) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, transparent 58%, rgba(0, 0, 0, 0.32) 100%);
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes aegis-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes term-stripes {
+  to {
+    background-position: 17px 0;
+  }
+}
+
+/* ============================================================
+   Terminal component primitives (.gh-* — legacy names, new skin)
+   ============================================================ */
+
+/* Box — bordered panel */
+.gh-box {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 1px;
+}
+
+.gh-box-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--canvas-subtle);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--zinc-300);
+}
+
+.gh-box-header::before {
+  content: "▍";
+  color: var(--accent-fg);
+  font-weight: 400;
+}
+
+/* Blankslate — empty state */
+.gh-blankslate {
+  padding: 32px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 1px;
+  text-align: center;
+  color: var(--fg-muted);
+}
+
+/* Buttons — flat terminal keys */
+.gh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 13px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--foreground);
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: 1px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gh-btn:hover {
+  background: var(--btn-hover-bg);
+  border-color: var(--btn-hover-border);
+}
+
+.gh-btn:active {
+  transform: translateY(1px);
+}
+
+.gh-btn:disabled {
+  color: var(--fg-subtle);
+  cursor: default;
+}
+
+.gh-btn-sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  gap: 5px;
+}
+
+.gh-btn-primary {
+  color: var(--emerald-200);
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-border);
+  box-shadow:
+    0 0 18px -6px color-mix(in srgb, var(--emerald-400) 50%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--emerald-400) 10%, transparent);
+}
+
+.gh-btn-primary:hover {
+  background: var(--btn-primary-hover);
+  border-color: var(--emerald-400);
+  box-shadow:
+    0 0 24px -4px color-mix(in srgb, var(--emerald-400) 65%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--emerald-400) 16%, transparent);
+}
+
+.gh-btn-danger {
+  color: var(--danger-fg);
+  background: var(--canvas);
+  border: 1px solid color-mix(in srgb, var(--danger-fg) 55%, transparent);
+}
+
+.gh-btn-danger:hover {
+  background: var(--danger-subtle);
+  border-color: var(--danger-fg);
+}
+
+/* Labels — square uppercase tags */
+.gh-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 1px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.gh-label-accent {
+  background: var(--accent-subtle);
+  color: var(--cyan-300);
+  border-color: color-mix(in srgb, var(--accent-fg) 45%, transparent);
+}
+
+.gh-label-success {
+  background: var(--success-subtle);
+  color: var(--emerald-200);
+  border-color: color-mix(in srgb, var(--success-fg) 45%, transparent);
+}
+
+.gh-label-attention {
+  background: var(--attention-subtle);
+  color: var(--amber-200);
+  border-color: color-mix(in srgb, var(--attention-fg) 45%, transparent);
+}
+
+.gh-label-danger {
+  background: var(--danger-subtle);
+  color: var(--red-200);
+  border-color: color-mix(in srgb, var(--danger-fg) 50%, transparent);
+}
+
+.gh-label-done {
+  background: var(--done-subtle);
+  color: var(--violet-300);
+  border-color: color-mix(in srgb, var(--done-fg) 45%, transparent);
+}
+
+.gh-label-neutral {
+  background: var(--counter-bg);
+  color: var(--zinc-200);
+  border-color: color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+/* Counter — numeric block */
+.gh-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  padding: 0 5px;
+  height: 18px;
+  border-radius: 1px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: var(--counter-bg);
+  color: var(--zinc-300);
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+/* Flash — alert line */
+.gh-flash {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  border-radius: 1px;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+
+.gh-flash-warn {
+  background: color-mix(in srgb, var(--attention-subtle) 65%, transparent);
+  border-color: color-mix(in srgb, var(--amber-500) 40%, transparent);
+  border-left: 3px solid var(--amber-400);
+  color: var(--foreground);
+}
+
+/* kbd — keycap hint */
+.gh-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--canvas-subtle) 85%, transparent);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  min-width: 16px;
+}
+
+/* UnderlineNav tabs — kept for compatibility */
+.gh-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--fg-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+}
+
+.gh-tab:hover {
+  color: var(--foreground);
+}
+
+.gh-tab[data-active="true"] {
+  color: var(--foreground);
+  font-weight: 600;
+  border-bottom-color: var(--gh-tab-underline);
+}
+
+/* Links — accent cyan */
+.gh-link {
+  color: var(--accent-fg);
+  cursor: pointer;
+}
+
+.gh-link:hover {
+  text-decoration: underline;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent-fg) 55%, transparent);
+}
+
+/* Inputs — inset black keys with phosphor focus */
+.gh-input {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--foreground);
+  background: color-mix(in srgb, #000 35%, var(--canvas));
+  border: 1px solid var(--input);
+  border-radius: 1px;
+  outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gh-input::placeholder {
+  color: var(--fg-muted);
+}
+
+.gh-input:focus {
+  border-color: var(--ring);
+  box-shadow:
+    0 0 0 1px var(--ring),
+    0 0 14px color-mix(in srgb, var(--ring) 30%, transparent);
+}
+
+/* ============================================================
+   Terminal chrome (.term-*) — titlebar, tabs, statusbar, LEDs
+   ============================================================ */
+
+.term-titlebar {
+  background: var(--gh-header-bg);
+  color: var(--gh-header-fg);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.term-led {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+}
+
+.term-led-red {
+  background: #ff5f56;
+  box-shadow: 0 0 8px rgba(255, 95, 86, 0.6);
+}
+
+.term-led-amber {
+  background: #ffbd2e;
+  box-shadow: 0 0 8px rgba(255, 189, 46, 0.6);
+}
+
+.term-led-green {
+  background: #27c93f;
+  box-shadow: 0 0 8px rgba(39, 201, 63, 0.6);
+}
+
+/* Windows-Terminal-style tab strip */
+.term-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 7px 0;
+  padding: 0 12px;
+  min-height: 32px;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--gh-header-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 1px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s, background-color 0.12s, border-color 0.12s;
+}
+
+.term-tab:hover {
+  color: var(--gh-header-fg);
+  background: var(--gh-header-hover);
+}
+
+.term-tab[data-active="true"] {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--canvas) 55%, transparent);
+  border-color: var(--border);
+  box-shadow:
+    inset 0 2px 0 var(--gh-tab-underline),
+    0 0 16px -6px color-mix(in srgb, var(--gh-tab-underline) 60%, transparent);
+}
+
+.term-tab-num {
+  font-size: 12px;
+  line-height: 1;
+  padding: 2px 4px;
+  border: 1px solid color-mix(in srgb, var(--gh-header-muted) 45%, transparent);
+  border-radius: 1px;
+  color: var(--gh-header-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.term-tab[data-active="true"] .term-tab-num {
+  color: var(--gh-tab-underline);
+  border-color: color-mix(in srgb, var(--gh-tab-underline) 45%, transparent);
+}
+
+.term-tab-count {
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--amber-400) 16%, transparent);
+  color: var(--amber-300);
+  border: 1px solid color-mix(in srgb, var(--amber-400) 35%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.term-tab-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 9px 0 9px 4px;
+  color: var(--gh-header-muted);
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--gh-header-muted) 40%, transparent);
+  border-radius: 1px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.term-tab-plus:hover {
+  color: var(--emerald-300);
+  border-color: var(--emerald-400);
+  border-style: solid;
+  box-shadow: 0 0 12px -4px color-mix(in srgb, var(--emerald-400) 60%, transparent);
+}
+
+/* Touch targets — the 44px guideline applies where the pointer is coarse.
+   The dense desktop console keeps its compact hit boxes; phones, foldables and
+   tablets get finger-sized tabs, buttons and links. The viewport matrix runs
+   its phone and tablet sizes with mobile emulation, so this media query is
+   exactly the set the 44px rule is checked on. */
+@media (pointer: coarse) {
+  /* every interactive control is finger-sized: buttons, pseudo-buttons, tabs
+     and form fields. Inline links (display: inline) ignore min-height, so prose
+     links are untouched. */
+  button,
+  [role="button"],
+  [role="tab"],
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"] {
+    min-width: 44px;
+  }
+
+  .term-tab,
+  .term-tab-plus {
+    flex-shrink: 0;
+  }
+
+  .term-tab {
+    min-height: 44px;
+    margin: 2px 0;
+  }
+
+  .term-tab-plus {
+    width: 44px;
+    height: 44px;
+    margin: 2px 0 2px 4px;
+  }
+
+  .gh-btn,
+  .gh-btn-sm {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* the statusbar row and its segments grow to finger height */
+  .term-statusbar > div {
+    height: auto;
+    min-height: 44px;
+  }
+
+  .term-seg {
+    min-height: 44px;
+  }
+
+  /* titlebar icon buttons and any small control marked tap-44 */
+  .tap-44 {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* a text-styled button (gh-link) becomes a real button, so it stays
+     reachable by thumb — both uses are buttons, never inline prose links */
+  button.gh-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    margin: 2px 0;
+    border: 1px solid color-mix(in srgb, var(--accent-fg) 40%, transparent);
+    background: color-mix(in srgb, var(--accent-fg) 10%, transparent);
+    border-radius: 1px;
+  }
+
+  /* the switch grows into a thumb-friendly track; the thumb is re-seated
+     with the translate property, which outranks the utility classes */
+  [data-slot="switch"] {
+    width: 56px;
+    height: 44px;
+  }
+
+  [data-slot="switch"] [data-slot="switch-thumb"] {
+    width: 36px;
+    height: 36px;
+    translate: 4px 0;
+  }
+
+  [data-slot="switch"][data-state="checked"] [data-slot="switch-thumb"] {
+    translate: 16px 0;
+  }
+}
+
+/* vim-style status bar */
+.term-statusbar {
+  background: var(--gh-header-bg);
+  border-top: 1px solid var(--border);
+  color: var(--gh-header-muted);
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* On short screens (landscape phones) a bottom-stuck bar would sit on top of
+   whatever control is at the fold; there it becomes a normal footer instead */
+@media (max-height: 480px) {
+  .term-statusbar {
+    position: static;
+  }
+}
+
+/* Scroll affordance — a right-edge fade on a horizontally scrollable strip
+   (tab strip, status bar) says there is more content to swipe */
+.scroll-fade {
+  position: relative;
+}
+
+.scroll-fade::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(to left, var(--gh-header-bg), transparent);
+}
+
+.term-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-right: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  white-space: nowrap;
+  /* the bar scrolls as a whole; a segment never squeezes under its own text */
+  flex-shrink: 0;
+}
+
+.term-seg-click {
+  cursor: pointer;
+  transition: color 0.12s, background-color 0.12s;
+}
+
+.term-seg-click:hover {
+  color: var(--foreground);
+  background: var(--gh-header-hover);
+}
+
+/* striped animated progress fill */
+.term-progress-fill {
+  background-color: var(--emerald-400);
+  background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.35) 0 6px, transparent 6px 12px);
+  background-position: 0 0;
+  animation: term-stripes 0.7s linear infinite;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--emerald-400) 55%, transparent);
+}
+
+/* ---------- CRT helpers ---------- */
+
+.crt-glow {
+  text-shadow: 0 0 10px color-mix(in srgb, currentColor 50%, transparent);
+}
+
+.crt-box-glow {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ring) 25%, transparent),
+    0 0 32px -8px color-mix(in srgb, var(--ring) 40%, transparent),
+    0 24px 48px -16px rgba(0, 0, 0, 0.7);
+}
+
+.crt-blink {
+  animation: aegis-caret 1.06s steps(1) infinite;
+}
+
+/* ---------- scrollbars — square phosphor rails ---------- */
+
+.aegis-feed {
+  scrollbar-width: thin;
+  scrollbar-color: var(--zinc-700) transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--zinc-700) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--zinc-700);
+  border-radius: 0;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--zinc-600);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ---------- focus ring — cyan phosphor ---------- */
+
+:focus-visible {
+  outline: 1px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* ---------- caret ---------- */
+
+.aegis-caret {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  border-radius: 1px;
+  background: var(--success-fg);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--success-fg) 60%, transparent);
+  animation: aegis-caret 1.1s steps(1) infinite;
+}
+
+/* ---------- CRT blocks — square every pill / dot / ring ----------
+   Terminal cursors and LEDs are blocks, not circles. This one
+   unlayered rule re-skins every rounded-full utility in the app. */
+
+.rounded-full {
+  border-radius: 1px;
+}
+
+/* ---------- reduced motion — collapse decorative animation ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .aegis-caret,
+  .crt-blink,
+  .term-progress-fill {
+    animation: none !important;
+  }
+}
