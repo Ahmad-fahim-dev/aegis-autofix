@@ -451,7 +451,7 @@ function huntResourceFile(ctx: HunterContext): AuditCandidate[] {
       const lineNo = block.startLine + i
       const directReq = /open\s*\(\s*request\.|send_file\s*\(\s*request\.|readFile|writeFile|send_file\s*\(/.test(line)
       const viaVar = vars.some((v) => new RegExp(`(?:open|send_file|readFile|writeFile|createReadStream)\\s*\\(\\s*(?:.*\\+\\s*)?${escapeRe(v)}\\b`).test(line))
-      const pathJoin = /(?:path\.join|join)\s*\([^)]*(?:request\.|\${vars.length ? vars.map(escapeRe).join("|") : "___"})/.test(line)
+      const pathJoin = /(?:path\.join|join)\s*\([^)]*(?:request\.|${vars.length ? vars.map(escapeRe).join("|") : "___"})/.test(line)
       if (!directReq && !viaVar && !pathJoin) continue
       // locally demonstrate the traversal with the platform's real path resolution
       let base = "/var/app/uploads"
