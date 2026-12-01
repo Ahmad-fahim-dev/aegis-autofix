@@ -114,9 +114,14 @@ export function heuristicTriage(merged: MergedFinding[]): TriageDecision[] {
     const corroborated = m.tools.length
     const base = 0.72 + Math.min(0.18, (corroborated - 1) * 0.09)
 
-    // documented false-positive pattern: weak hash used for a non-security checksum
+    // documented false-positive pattern: weak hash used for a non-security checksum.
+    // Round-1 judge finding F9: the bare word "checksum" in a comment must not
+    // suppress a hash whose input is itself a credential, and a placeholder marker
+    // must describe the assigned value, not merely appear somewhere in the evidence.
     const isWeakHash = f.ruleId === "B-324"
-    const nonSecurityContext = /not security|non-?security|nonsecurity|checksum/i.test(f.evidence)
+    const nonSecurityContext =
+      /not security|non-?security|nonsecurity/i.test(f.evidence) ||
+      (/\bchecksum\b|\bidempotency\b/i.test(f.evidence) && !/password|passwd|pwd|secret|token|credential/i.test(f.evidence))
     if (isWeakHash && nonSecurityContext) {
       return {
         refId: m.refId,
@@ -130,8 +135,12 @@ export function heuristicTriage(merged: MergedFinding[]): TriageDecision[] {
     }
 
     let severity = f.severity
-    // deterministic adjustments mirroring the LLM policy
-    if (f.category === "hardcoded-secret" && f.ruleId === "GL-007" && /example|placeholder|changeme|xxx/i.test(f.evidence)) {
+    // deterministic adjustments mirroring the LLM policy: the assigned VALUE must
+    // itself look like a documentation placeholder (example/placeholder/changeme,
+    // or a run of x's) — a real key that merely contains such a substring stays HIGH
+    const assigned = f.evidence.match(/=\s*["']([^"']+)["']/)?.[1] ?? ""
+    const valueLooksPlaceholder = /example|placeholder|changeme/i.test(assigned) || /^x+$/i.test(assigned.trim())
+    if (f.category === "hardcoded-secret" && f.ruleId === "GL-007" && valueLooksPlaceholder) {
       severity = "MEDIUM"
     }
 
