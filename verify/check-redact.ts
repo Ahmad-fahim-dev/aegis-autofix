@@ -24,9 +24,9 @@ interface RedactState {
 
 const QUOTED_SECRET = "s3cretTokenValue99" // token-keyword quoted literal
 const PASSWD_SECRET = "Sup3rS3cretPass!" // passwd-keyword quoted literal (F1)
-const AWS_KEY = "[REDACTED:aws_access_key]" // bare AWS key: AKIA + 16, the length GL-001 itself demands
+const AWS_KEY = "AKIAIOSFODNN7ZZ9QXYZ" // bare AWS key: AKIA + 16, the length GL-001 itself demands
 const SLACK_WEBHOOK = "https://hooks.slack.com/services/T000000/B000000/AbCdEf123456" // GL-008 (F1)
-const PEM_BLOCK = "[REDACTED:ssh_private_key]\nMIIEpAIBAAKCAQEA1234567890abcdefghijklmnopqrstuvwxyz\n-----END RSA PRIVATE KEY-----" // F1
+const PEM_BLOCK = "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA1234567890abcdefghijklmnopqrstuvwxyz\n-----END RSA PRIVATE KEY-----" // F1
 const URL_CRED = "postgres://admin:SuperSecret99@db.internal:5432/prod" // credential-in-URL
 const BENIGN_URL = "https://api.example.com/v2" // plain endpoint (F8)
 const CANARY = "deployment notes CANARY-OK end"
