@@ -1,0 +1,16 @@
+Model heuristic triage over a 7-kind x 2-severity grid, up to 3 findings. 2955 states, 2954 transitions, deepest path 3.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes merged findings come from a 7-kind grid (FP pattern, GL-007 placeholder, their negations, and the round-1 judge's adversarial password-hash and xxx-key kinds) x 2 severities, at most 3 ingested
+  assumes triage is a total map: it never refuses an input, so refusal semantics do not apply
+  assumes single-tool corroboration only; the multi-tool confidence bonus is covered by the bounds check
+pass  inv:one-decision-per-refid. 2955 states checked, exhaustive
+pass  inv:severity-and-confidence-valid. 2955 states checked, exhaustive
+pass  inv:every-decision-reasons. 2955 states checked, exhaustive
+FAIL  inv:suppression-only-documented-pattern. F001 was suppressed outside the documented weak-hash non-security pattern (B-324, evidence 10	hashlib.md5(x)) (and 2939 more). Steps: ingest({"k":1,"sev":"CRITICAL"}).
+FAIL  inv:gl007-placeholder-adjustment. F001 is a GL-007 placeholder value but got LOW, not MEDIUM (and 1069 more). Steps: ingest({"k":2,"sev":"CRITICAL"}).
+pass  guard:ingest. 41370 enabled and refused cases agree with the implementation, exhaustive
+pass  post:ingest. 2954 transitions checked, exhaustive
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 1 of 1
+pass  live:every-ingested-finding-is-decided. holds from 2954 states under strong fairness, exhaustive

@@ -1,0 +1,29 @@
+Seeded defect: protectedPatternError returned null for every pattern (accepts no-op globs). Restored before commit.
+
+Model budget guard, maxAttempts 2, ceiling $3. 18 states, 34 transitions, deepest path 3.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes the wall clock is frozen: startedAtMs is fixed for the whole exploration, so only attempts and cost decide refusal
+  assumes the triage cost is 0..2 whole units and one attempt costs 1 or 2; the engine never spends anything else
+  assumes one finding at a time (attemptNo is per finding), with no concurrent callers
+  assumes every step that stays possible is eventually taken (strong fairness)
+pass  inv:spent-never-negative. 18 states checked, exhaustive
+pass  inv:attempts-bounded. 18 states checked, exhaustive
+pass  inv:gate-refuses-what-budget-refuses. 18 states checked, exhaustive
+pass  guard:triageSpend. 72 enabled and refused cases agree with the implementation, exhaustive
+pass  post:triageSpend. 18 transitions checked, exhaustive
+pass  guard:attempt. 36 enabled and refused cases agree with the implementation, exhaustive
+pass  post:attempt. 16 transitions checked, exhaustive
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 2 of 2
+pass  live:run-terminates. holds from 18 states under strong fairness, exhaustive
+pass  inv:addcost-refuses-invalid. negative, NaN and Infinity costs leave spentUsd untouched, sampled
+pass  inv:budgetcheck-refuses-invalid-attempts. NaN, -1 and Infinity attempt counts all refuse, sampled
+pass  inv:protected-path-grid. 9 cases agree with the implementation, sampled
+FAIL  inv:protected-pattern-grammar. "*" is a no-op but the validator accepted it
+FAIL  inv:protected-pattern-grammar. "**" is a no-op but the validator accepted it
+FAIL  inv:protected-pattern-grammar. "auth.py" is a no-op but the validator accepted it
+FAIL  inv:protected-pattern-grammar. "**/auth/" is a no-op but the validator accepted it
+FAIL  inv:protected-pattern-grammar. "**/" is a no-op but the validator accepted it
+FAIL  inv:protected-pattern-grammar. "**/a*b.py" is a no-op but the validator accepted it
+FAIL  inv:protected-pattern-grammar. "**/**" is a no-op but the validator accepted it

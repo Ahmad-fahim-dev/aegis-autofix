@@ -1,0 +1,21 @@
+Model decision gate system, 4-kind grid, up to 2 findings, maxAttempts 2, ceiling $3. 667 states, 1770 transitions, deepest path 8.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes the wall clock is frozen: startedAtMs is fixed, so only attempts, the triage cost and the ceiling decide refusal
+  assumes LLM drafting and sandbox verification are abstracted into one PASS/FAIL outcome per attempt; the gate, dedup, triage and budget are the real functions
+  assumes one attempt costs exactly 1 and the triage cost is 0 or 2, mirroring engine.ts cost sites
+  assumes every step that stays possible is eventually taken (strong fairness)
+pass  inv:no-suppressed-finding-attempted. 667 states checked, exhaustive
+FAIL  inv:no-protected-path-attempted. F001 reached verifiedCriticalEscalated on the protected path app/auth.py (and 125 more). Steps: scan(1), attempt({"i":0,"outcome":"PASS"}).
+pass  inv:every-bucket-is-a-real-finding. 667 states checked, exhaustive
+pass  inv:attempts-bounded-per-finding. 667 states checked, exhaustive
+pass  inv:terminal-states-partition-every-finding. 667 states checked, exhaustive
+pass  guard:scan. 2668 enabled and refused cases agree with the implementation, exhaustive
+pass  post:scan. 212 transitions checked, exhaustive
+pass  guard:bookTriage. 1334 enabled and refused cases agree with the implementation, exhaustive
+pass  post:bookTriage. 406 transitions checked, exhaustive
+pass  guard:attempt. 2668 enabled and refused cases agree with the implementation, exhaustive
+pass  post:attempt. 1152 transitions checked, exhaustive
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 3 of 3
+pass  live:every-finding-resolves. holds from 664 states under strong fairness, exhaustive

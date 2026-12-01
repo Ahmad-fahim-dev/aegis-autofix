@@ -1,0 +1,22 @@
+Model redaction over 7 leak kinds, up to 3 leaks before the redact. 800 states, 1199 transitions, deepest path 4.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes the corpus comes from one file whose lines are the leak lines the model scanned, collected by the real collectSecretLiterals
+  assumes literals shorter than 6 characters are documented noise and are neither collected nor masked
+  assumes plain URLs carry no credential and are not collected; the dedicated URL-credential mask handles those that do
+  assumes redaction happens once, after the text is final: no leaks are appended after it (the egress boundary)
+FAIL  inv:scanner-flagged-literals-are-collected. a scanner-flagged literal is missing from the redaction corpus: Sup3rS… (16 chars) (and 629 more). Steps: leak(3).
+pass  inv:no-corpus-secret-survives. 800 states checked, exhaustive
+pass  inv:no-live-url-credentials. 800 states checked, exhaustive
+FAIL  inv:benign-url-survives. a benign URL was masked, shredding the text the patch drafter needs verbatim (and 140 more). Steps: leak(6), redact.
+pass  inv:canary-preserved. 800 states checked, exhaustive
+pass  inv:mask-lengths-are-true. 800 states checked, exhaustive
+pass  guard:leak. 5600 enabled and refused cases agree with the implementation, exhaustive
+pass  post:leak. 399 transitions checked, exhaustive
+pass  guard:redact. 800 enabled and refused cases agree with the implementation, exhaustive
+pass  post:redact. 800 transitions checked, exhaustive
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 2 of 2
+pass  live:leaked-secrets-dont-survive. holds from 396 states under strong fairness, exhaustive
+pass  inv:mask-never-contains-secret. 5 masks keep prefix/suffix, length and never the whole value, sampled
+pass  inv:url-credential-catch. a non-corpus URL password is masked by the generic rule, sampled

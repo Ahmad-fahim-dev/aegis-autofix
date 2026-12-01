@@ -1,0 +1,2 @@
+FAIL  inv:engine-gate-wiring. the attempt count is per finding and zero-based
+FAIL  inv:engine-gate-wiring. the run budget feeds the per-attempt gate

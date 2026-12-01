@@ -1,0 +1,17 @@
+Model dedup over a 6-finding grid, up to 3 scans. 259 states, 258 transitions, deepest path 3.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes raw findings come from a 6-entry grid (tool x severity x file:line) and at most 3 are scanned
+  assumes dedup is a total function: it never refuses an input, so refusal semantics do not apply
+  assumes no time, no concurrency: the scanner output is a set built one finding at a time
+pass  inv:no-finding-lost-or-duplicated. 259 states checked, exhaustive
+pass  inv:groups-are-file-line-classes. 259 states checked, exhaustive
+FAIL  inv:primary-is-max-severity. group app/auth.py:7 primary is LOW but the group holds severity rank 4 (and 89 more). Steps: scan(0), scan(2).
+pass  inv:refids-unique. 259 states checked, exhaustive
+pass  inv:deterministic-order. 259 states checked, exhaustive
+pass  inv:tools-distinct. 259 states checked, exhaustive
+pass  guard:scan. 1554 enabled and refused cases agree with the implementation, exhaustive
+pass  post:scan. 258 transitions checked, exhaustive
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 1 of 1
+pass  live:every-scan-is-merged. holds from 258 states under strong fairness, exhaustive
