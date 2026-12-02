@@ -96,7 +96,7 @@ function guessProfile(file, text) {
   if (hasCode || hasTable || (lines.length >= 4 && listLines / lines.length > 0.25)) return 'docs';
   const columnRows = lines.filter((line) => COLUMN_ROW.test(line)).length;
   if (columnRows >= COLUMN_ROWS_MIN && columnRows / lines.length >= COLUMN_SHARE && longest < COLUMN_LINE_WORDS && !/^\s{0,3}#{1,6}\s/m.test(text)) return 'ui';
-  if /^\s{0,3}#{1,6}\s/m.test(text)) {
+  if (/^\s{0,3}#{1,6}\s/m.test(text)) {
     const headings = lines.filter((line) => /^\s{0,3}#{2,6}\s/.test(line));
     const questions = headings.filter((line) => /\?\s*$/.test(line)).length;
     if (headings.length >= 3 && questions / headings.length >= 0.5) return 'docs';

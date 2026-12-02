@@ -9,7 +9,7 @@ function catalogLanguage(strings) {
   return language && strings.some((s) => s.path[0] === 'strings') ? language.value : null;
 }
 
-// An Xcode string catalog keeps text at strings.<key>.localizations.<language>[...variations...].stringUnit.value.
+// An Xcode string catalog keeps text at strings.<key>.localizations.<language>[.variations...].stringUnit.value.
 // Only the value in the source language is UI text we may edit. It is named <key>, or <key>[plural.one].
 function catalogName(path, language) {
   const [root, key, localizations, lang, ...rest] = path;
