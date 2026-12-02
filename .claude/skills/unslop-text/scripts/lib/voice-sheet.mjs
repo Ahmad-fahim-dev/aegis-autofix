@@ -60,7 +60,7 @@ const person = (sheet) => {
 };
 const terms = (sheet) => (sheet.terms.length ? sheet.terms.map((t) => `${t.term} (${t.uses})`).join(', ') : `none used ${MIN_TERM_USES} or more times`);
 
-// One sheet, or two to compare: `before → after` for each measure.
+// One sheet, or two to compare: `before \u2192 after` for each measure.
 export function formatVoiceSheet(sheet, { file, after, afterFile } = {}) {
   const title = `Voice measures${file ? `: ${file}${afterFile ? ` ${ARROW} ${afterFile}` : ''}` : ''}`;
   if (!sheet.sentences || (after && !after.sentences)) {

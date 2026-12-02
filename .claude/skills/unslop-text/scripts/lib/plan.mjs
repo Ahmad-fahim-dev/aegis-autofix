@@ -47,7 +47,7 @@ function splitSections(lines) {
     if (heading) {
       if (current.lines.length) sections.push(current);
       path.length = heading[1].length - 1;
-      patheading[1].length - 1] = heading[2];
+      path[heading[1].length - 1] = heading[2];
       current = { heading: path.filter(Boolean).join(' > '), start: i, lines: [text] };
     } else current.lines.push(text);
   });
