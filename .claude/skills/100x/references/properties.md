@@ -54,7 +54,7 @@ A big program is not verified in one piece. Cut it into small blocks, each with 
 - `exhaustive`. Every reachable state of the model was visited. The property holds for this model, these parameter values and this size. The model is a claim about the software, so a pass covers the model, plus the real functions the guard and post checks ran.
 - `bounded`. The search stopped at a limit. No violation was found in what was visited. Liveness is never decided on a bounded search, and the checker says so.
 - `sampled`. Random or chosen cases. A pass finds nothing in those cases and proves nothing about the rest.
-- **Assumptions.** Say what the model leaves out: concurrency you did not model, the clock, the network, the values you did not try. Every liveness line holds only under the fairness you named: strong means every step that stays possible is eventually taken.
+- **Assumptions.** Say what the model leaves out: concurrency you did not model, the clock or the network, the values you did not try. Every liveness line holds only under the fairness you named: strong means every step that stays possible is eventually taken.
 - Never write "verified" for a `sampled` or `bounded` check. Write the level.
 
 ## Keeping it true
