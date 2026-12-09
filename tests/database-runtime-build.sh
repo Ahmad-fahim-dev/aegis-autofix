@@ -12,7 +12,7 @@ cat >"$FAKE_BIN/bun" <<'EOF'
 #!/bin/bash
 set -euo pipefail
 
-if [[ "$#" -ne 2 ]] || [[ "$1" != "run" ]] || [[ "$2" != "db:push" ]]; then
+if [ "$#" -ne 2 ] || [ "$1" != "run" ] || [ "$2" != "db:push" ]; then
     echo "unexpected bun invocation: $*" >&2
     exit 1
 fi
@@ -34,7 +34,7 @@ case "$db_path" in
 esac
 
 mkdir -p "$(dirname "$db_path")"
-if [[ ! -f "$db_path" ]]; then
+if [ ! -f "$db_path" ]; then
     printf 'initialized\n' >"$db_path"
 fi
 printf '%s\n' "$DATABASE_URL" >>"${DB_PUSH_CALLS:?}"
