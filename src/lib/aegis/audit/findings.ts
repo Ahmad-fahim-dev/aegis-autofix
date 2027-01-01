@@ -35,7 +35,7 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
   "authz-missing": "authz",
   "weak-randomness": "weak-crypto",
   "weak-hash": "weak-crypto",
-  "hardcoded-secret": "hardcoded-secret",
+  "hardcoded-secret": "hardcoded-secret",  // safe-anything:ignore secret.hardcoded-password
   "debug-enabled": "debug-exposure",
   "wildcard-trust": "misconfiguration",
   "check-then-act": "race-condition",

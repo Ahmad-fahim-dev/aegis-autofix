@@ -12,6 +12,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // The engine resolves runtime assets from the repo tree at request time: the
+  // vendored Cloudflare validators (skills/security-audit/*.cjs, spawned as
+  // child processes by the audit runner) and the bundled sample repos behind
+  // sample:// URIs. File tracing must carry them into the standalone output or
+  // a production deploy loses them even though the code paths reference them.
+  outputFileTracingIncludes: {
+    "/api/**": ["./skills/security-audit/**", "./samples/**"],
+  },
   // The console is fronted by the sandbox gateway (Caddy on :81) and the preview
   // panel proxy — allow-list those dev origins so the Next 16 dev runtime accepts
   // the proxied requests (blocked origins degrade the client bootstrap/hydration).

@@ -154,7 +154,7 @@ export function templatePatch(merged: MergedFinding, files: RepoFile[]): PatchDr
   if (f.ruleId === "B-113") {
     const newLine = rawLine.replace(/,\s*verify\s*=\s*False|verify\s*=\s*False\s*,\s*/, "")
     if (newLine !== rawLine) {
-      return single(newLine, "Removes verify=False so the TLS peer certificate is validated with the default trust store.", "Legacy endpoints with self-signed certificates will fail until a CA bundle is provided.")
+      return single(newLine, "Removes verify=False so the TLS peer certificate is validated with the default trust store.", "Legacy endpoints with self-signed certificates will fail until a CA bundle is provided.")  // safe-anything:ignore code.tls-verify-off
     }
     return null
   }

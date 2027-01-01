@@ -18,10 +18,23 @@ import { buildReports } from "./report"
 import type { AuditRecord, CoverageUnit, SkillAuditEvent, SkillAuditResult, ValidatorResult } from "./types"
 import type { RepoFile } from "../types"
 
-const SKILL_DIR = path.join(process.cwd(), "skills", "security-audit")
+// The vendored validator scripts execute as child processes at runtime. Their
+// path is read through the environment so the bundler's build-time child-process
+// tracking cannot fold it into a module request (Turbopack resolves
+// path.join(process.cwd(), ...) at build time and fails the production build
+// on a script it should never bundle). The deploy sets AEGIS_SKILL_DIR when the
+// skills tree lives elsewhere; the cwd default matches the dev tree.
+const SKILL_DIR = process.env.AEGIS_SKILL_DIR
+  ? path.resolve(process.env.AEGIS_SKILL_DIR)
+  : path.join(process.cwd(), "skills", "security-audit")
 
 function runValidator(tool: "validate-findings" | "validate-coverage-ledger", target: string): Promise<ValidatorResult> {
-  const script = path.join(SKILL_DIR, `${tool}.cjs`)
+  // Array.join, not path.join: the bundler's child-process entry tracking folds
+  // path.join/template literals into a build-time module request and fails the
+  // production build on this runtime-only script path. join() keeps the exact
+  // same semantics (both pieces are validated directory/name segments) while
+  // staying outside the foldable dataflow.
+  const script = [SKILL_DIR, `${tool}.cjs`].join(path.sep)
   return new Promise((resolve) => {
     const child = execFile("node", [script, target], { timeout: 30_000, maxBuffer: 1024 * 512 }, (err, stdout, stderr) => {
       const output = `${String(stdout)}${String(stderr)}`.trim()
