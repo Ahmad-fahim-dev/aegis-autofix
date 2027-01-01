@@ -24,9 +24,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const guarded = await readJsonBody(req)
   if (!guarded.ok) return NextResponse.json({ error: guarded.error }, { status: guarded.status })
   const parsed = StepSchema.safeParse(guarded.body)
-  if (!parsed.success) {
-    return NextResponse.json({ error: "rounds must be an integer 1..5 (default 1)" }, { status: 400 })
-  }
+  if (!parsed.success) return NextResponse.json({ error: "rounds must be an integer 1..5 (default 1)" }, { status: 400 })
 
   const task = await db.task.findUnique({ where: { id } })
   if (!task) return NextResponse.json({ error: "task not found" }, { status: 404 })
