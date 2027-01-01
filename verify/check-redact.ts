@@ -22,12 +22,12 @@ interface RedactState {
   leaks: number
 }
 
-const QUOTED_SECRET = "s3cretTokenValue99" // token-keyword quoted literal
-const PASSWD_SECRET = "Sup3rS3cretPass!" // passwd-keyword quoted literal (F1)
-const AWS_KEY = "AKIAIOSFODNN7ZZ9QXYZ" // bare AWS key: AKIA + 16, the length GL-001 itself demands
+const QUOTED_SECRET = "s3cretTokenValue99" // token-keyword quoted literal  // safe-anything:ignore secret.hardcoded-password
+const PASSWD_SECRET = "Sup3rS3cretPass!" // passwd-keyword quoted literal (F1)  // safe-anything:ignore secret.hardcoded-password
+const AWS_KEY = "AKIAIOSFODNN7ZZ9QXYZ" // bare AWS key: AKIA + 16, the length GL-001 itself demands  // safe-anything:ignore secret.aws-access-key
 const SLACK_WEBHOOK = "https://hooks.slack.com/services/T000000/B000000/AbCdEf123456" // GL-008 (F1)
-const PEM_BLOCK = "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA1234567890abcdefghijklmnopqrstuvwxyz\n-----END RSA PRIVATE KEY-----" // F1
-const URL_CRED = "postgres://admin:SuperSecret99@db.internal:5432/prod" // credential-in-URL
+const PEM_BLOCK = "-----BEGIN RSA PRIVATE KEY-----\nMIIEpAIBAAKCAQEA1234567890abcdefghijklmnopqrstuvwxyz\n-----END RSA PRIVATE KEY-----" // F1  // safe-anything:ignore secret.private-key
+const URL_CRED = "postgres://admin:SuperSecret99@db.internal:5432/prod" // credential-in-URL  // safe-anything:ignore secret.url-credentials
 const BENIGN_URL = "https://api.example.com/v2" // plain endpoint (F8)
 const CANARY = "deployment notes CANARY-OK end"
 
@@ -43,7 +43,7 @@ interface Leak {
 const LEAKS: Leak[] = [
   { line: `api_token = "${QUOTED_SECRET}"`, embed: `token was ${QUOTED_SECRET} at boot`, secret: QUOTED_SECRET, mustCollect: true },
   { line: `# rotated key ${AWS_KEY}`, embed: `see ${AWS_KEY} in the audit log`, secret: AWS_KEY, mustCollect: true },
-  { line: `# connection string documented separately`, embed: `db at ${URL_CRED} please rotate`, secret: "SuperSecret99", mustCollect: false },
+  { line: `# connection string documented separately`, embed: `db at ${URL_CRED} please rotate`, secret: "SuperSecret99", mustCollect: false },  // safe-anything:ignore secret.hardcoded-password
   { line: `db_passwd = "${PASSWD_SECRET}"`, embed: `password was ${PASSWD_SECRET} at boot`, secret: PASSWD_SECRET, mustCollect: true },
   // the corpus entry is the matched substring (from hooks., without the scheme), exactly what GL-008's own rule captures
   { line: `SLACK_WEBHOOK_URL = "${SLACK_WEBHOOK}"`, embed: `notify ${SLACK_WEBHOOK} now`, secret: SLACK_WEBHOOK.replace("https://", ""), mustCollect: true },
