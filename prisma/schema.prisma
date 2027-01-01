@@ -32,8 +32,13 @@ model Run {
   error         String?
   failedStage   Int? // 5-stage graph index where a FAILED run died (0 scan … 4 dispatch); null on non-failures
   startedAt     DateTime @default(now())
-  finishedAt    DateTime?
+  finishedAt     DateTime?
   wallClockMs   Int?
+
+  // ARTEX integration link (additive, nullable, no backfill): the task whose
+  // exploration produced this run. Null on all pre-existing rows.
+  taskId  String?
+  task    Task? @relation(fields: [taskId], references: [id])
 
   findings    Finding[]
   events     Event[]
@@ -166,4 +171,208 @@ model Setting {
   key       String   @id
   valueJson String
   updatedAt DateTime @updatedAt
+}
+
+// ============================================================================
+// ARTEX orchestration integration (see docs: ARTEX-Integration-Audit-and-Plan.docx,
+// Table 2 concept map). All models are additive: nothing existing is altered
+// except the nullable Run.taskId link. Inert until the artex.* feature flags
+// are enabled per task. Dual-graph split per ARTEX: the Asset graph is shared
+// across tasks (what exists), the Exploration graph is per-task (what we have
+// tried). Anchors tie the two together and power coverage views.
+// ============================================================================
+
+// ARTEX `companies` + rules of engagement. One program owns scope rules and assets.
+model Program {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  description String      @default("")
+  roeText     String? // operator-entered rules-of-engagement reference (e.g. where the published policy lives)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  scopeRules  ScopeRule[]
+  assets      Asset[]
+  tasks       Task[]
+}
+
+// ARTEX `company_scope`. EXCLUDE rows are a hard denylist that overrides any
+// INCLUDE row (enforced in the gate, not in the UI). Pattern grammar:
+//   root_domain: example.com            subdomain: app.example.com or *.example.com
+//   ip: 203.0.113.7                     cidr: 10.20.0.0/16 (matches any contained ip)
+//   repo: https://github.com/owner/repo  (exact, pinned by the resolve step)
+model ScopeRule {
+  id        String   @id @default(cuid())
+  programId String
+  program   Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  kind      String // INCLUDE | EXCLUDE
+  assetType String // root_domain | subdomain | ip | cidr | repo
+  pattern   String
+  note      String?
+  createdAt DateTime @default(now())
+
+  @@index([programId, kind])
+}
+
+// ARTEX `assets` (shared graph). Nodes are computed/deduped by the system,
+// never submitted by agents. Parent links form the asset tree
+// (subdomain -> root_domain, ip -> root_domain, service -> ip, ...).
+model Asset {
+  id        String   @id @default(cuid())
+  programId String
+  program   Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  type      String // root_domain | subdomain | ip | service | app | endpoint | repo
+  value     String // canonical identifier: domain, ip, ip:port, repo url
+  parentId  String?
+  parent    Asset?   @relation("AssetTree", fields: [parentId], references: [id])
+  children  Asset[] @relation("AssetTree")
+  dedupKey  String   // type + ":" + canonical value — system-computed; unique PER PROGRAM
+             // (ARTEX isolates assets per company: asset_company_isolation_test.go —
+             // the same value in two programs is two rows, never shared)
+  metaJson  String?
+  createdAt DateTime @default(now())
+
+  anchors ExplorationAnchor[]
+
+  @@unique([programId, dedupKey])
+
+  @@index([programId, type])
+}
+
+// ARTEX `explorations`/`tasks`. The per-task container for a goal; Run rows may
+// link back to the task that produced them (Run.taskId, nullable, no backfill).
+model Task {
+  id        String   @id @default(cuid())
+  programId String
+  program   Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  goal      String
+  status    String   @default("open") // open | achieved | failed | stopped
+  flagsJson String   @default("{}") // per-task feature flags: {"artex.gate":true,"artex.engine":true}
+  rounds    Int      @default(0) // planner round counter (ARTEX cold-digest debounce)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  nodes     ExplorationNode[]
+  edges     ExplorationEdge[]
+  todolist  TodolistItem[]
+  traces    WorkerTrace[]
+  approvals ToolApproval[]
+  runs      Run[]
+}
+
+// ARTEX `exploration_nodes`. kind+state vocabulary (enforced in lib, like
+// ARTEX validates in Go): goal(open|met|abandoned), intent(open|running|done/
+// blocked|exhausted|stopped), fact(confirmed|dismissed), finding(confirmed|
+// dismissed), hint(active|consumed).
+model ExplorationNode {
+  id          String   @id @default(cuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  kind        String // goal | intent | fact | finding | hint
+  state       String   @default("open")
+  payloadJson String   @default("{}")
+  priority    Int      @default(0)
+  origin      String? // planner | worker:<agent>
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  anchors ExplorationAnchor[]
+  srcEdges ExplorationEdge[] @relation("EdgeSrc")
+  dstEdges ExplorationEdge[] @relation("EdgeDst")
+
+  @@index([taskId, kind, state])
+}
+
+// ARTEX `exploration_edges`: lineage (spawns / derived_from / yields / proves).
+model ExplorationEdge {
+  id        String @id @default(cuid())
+  taskId    String
+  task      Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  srcId     String
+  src       ExplorationNode @relation("EdgeSrc", fields: [srcId], references: [id], onDelete: Cascade)
+  dstId     String
+  dst       ExplorationNode @relation("EdgeDst", fields: [dstId], references: [id], onDelete: Cascade)
+  rel       String // spawns | derived_from | yields | proves
+  createdAt DateTime       @default(now())
+
+  @@unique([taskId, srcId, rel, dstId])
+  @@index([srcId, rel])
+  @@index([dstId, rel])
+}
+
+// ARTEX `exploration_anchors`: links an exploration node to a concrete asset.
+// This is what powers the asset coverage view (tested vs untested in-scope assets).
+model ExplorationAnchor {
+  nodeId    String
+  node      ExplorationNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  assetId   String
+  asset     Asset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  @@id([nodeId, assetId])
+  @@index([assetId])
+}
+
+// ARTEX planner todolist: multi-step attack chains persist across stateless
+// planner wake-ups. prereqJson holds step keys that must be satisfied by
+// confirmed facts before the step becomes dispatchable.
+model TodolistItem {
+  id          String   @id @default(cuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  stepKey     String
+  description String
+  prereqJson  String   @default("[]") // step keys whose facts must exist first
+  targetJson  String? // optional {assetId|dedupKey} the planner binds into the dispatched intent
+  tool        String? // optional auto-allowlisted tool the step requests (e.g. repo.scan)
+  status      String   @default("pending") // pending | ready | in_progress | done | failed | skipped
+  resultJson  String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([taskId, stepKey])
+  @@index([taskId, status])
+}
+
+// ARTEX `activity` + search_all_worker_traces: per-step worker activity so
+// later workers can reuse observations that never became formal facts.
+model WorkerTrace {
+  id         String   @id @default(cuid())
+  taskId     String
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  intentId   String
+  agent      String
+  stepId     String
+  summary    String
+  detailJson String?
+  createdAt  DateTime @default(now())
+
+  @@index([taskId, intentId])
+  @@index([taskId, createdAt])
+}
+
+// ARTEX `intercept_pending` + guard: the pre-execution approval gate and its
+// audit trail. scopeCheckJson always records the resolved-scope evidence for
+// the decision (matched rules, verdict), even for auto-decisions — this is the
+// attribution record the guardrails require.
+model ToolApproval {
+  id             String    @id @default(cuid())
+  taskId         String
+  task           Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  agent          String
+  intentId       String?
+  tool           String
+  targetKey      String? // resolved asset dedupKey the call targets
+  argsJson       String    @default("{}")
+  scopeCheckJson String    @default("{}") // {verdict, matchedInclude[], matchedExclude[], target}
+  risk           String    @default("high") // low | high
+  autoCategory   String? // READ_ONLY when auto-allowed
+  status         String    @default("pending") // pending | allowed | denied | timeout
+  decision       String? // auto_in_scope | human_allowed | human_denied | out_of_scope | excluded | rate_limited
+  decidedBy      String? // "auto:gate" or human identity
+  decidedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([taskId, status])
+  @@index([status, createdAt])
 }
