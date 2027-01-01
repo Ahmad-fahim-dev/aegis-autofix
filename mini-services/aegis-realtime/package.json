@@ -6,6 +6,9 @@
     "dev": "bun --hot index.ts"
   },
   "dependencies": {
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.4"
+  },
+  "overrides": {
+    "ws": "8.23.4"
   }
 }
