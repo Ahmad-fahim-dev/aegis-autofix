@@ -17,10 +17,10 @@ const STARTED_AT = Date.now()
 
 // The {suppressed, plain} x {protected, unprotected} matrix, one finding kind each.
 const KINDS = [
-  { path: "app/auth.py", line: 7, ruleId: "B-324", category: "weak-crypto", evidence: "7\thashlib.md5(x)  # not security relevant" },
-  { path: "app/auth.py", line: 9, ruleId: "B-113", category: "tls", evidence: "9\trequests.get(url, verify=False)" },
-  { path: "app/blog.py", line: 7, ruleId: "B-113", category: "tls", evidence: "7\trequests.get(url, verify=False)" },
-  { path: "app/blog.py", line: 9, ruleId: "B-324", category: "weak-crypto", evidence: "9\thashlib.md5(x)  # not security relevant" },
+  { path: "app/auth.py", line: 7, ruleId: "B-324", category: "weak-crypto", evidence: "7\thashlib.md5(x)  # not security relevant" },  // safe-anything:ignore code.weak-hash
+  { path: "app/auth.py", line: 9, ruleId: "B-113", category: "tls", evidence: "9\trequests.get(url, verify=False)" },  // safe-anything:ignore code.tls-verify-off
+  { path: "app/blog.py", line: 7, ruleId: "B-113", category: "tls", evidence: "7\trequests.get(url, verify=False)" },  // safe-anything:ignore code.tls-verify-off
+  { path: "app/blog.py", line: 9, ruleId: "B-324", category: "weak-crypto", evidence: "9\thashlib.md5(x)  # not security relevant" },  // safe-anything:ignore code.weak-hash
 ]
 const SEVERITY: Severity = "CRITICAL"
 
