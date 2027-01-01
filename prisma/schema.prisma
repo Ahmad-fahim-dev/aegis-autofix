@@ -32,7 +32,7 @@ model Run {
   error         String?
   failedStage   Int? // 5-stage graph index where a FAILED run died (0 scan … 4 dispatch); null on non-failures
   startedAt     DateTime @default(now())
-  finishedAt     DateTime?
+  finishedAt    DateTime?
   wallClockMs   Int?
 
   // ARTEX integration link (additive, nullable, no backfill): the task whose
@@ -260,7 +260,7 @@ model Task {
 }
 
 // ARTEX `exploration_nodes`. kind+state vocabulary (enforced in lib, like
-// ARTEX validates in Go): goal(open|met|abandoned), intent(open|running|done/
+// ARTEX validates in Go): goal(open|met|abandoned), intent(open|running|done|
 // blocked|exhausted|stopped), fact(confirmed|dismissed), finding(confirmed|
 // dismissed), hint(active|consumed).
 model ExplorationNode {
