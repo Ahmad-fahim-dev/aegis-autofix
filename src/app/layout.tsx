@@ -32,6 +32,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* safe-anything:ignore code.xss-dangerously-set-inner-html — themeInit is a build-time constant, no user input */}
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body className="antialiased bg-background text-foreground">
