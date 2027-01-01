@@ -80,6 +80,7 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
 
   return (
     <style
+      // safe-anything:ignore code.xss-dangerously-set-inner-html — shadcn chart theme CSS from the constant THEMES map
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(
