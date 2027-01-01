@@ -1,8 +1,8 @@
 // ARTEX integration API — asset coverage report (Phase 6).
 // Read-only view built entirely from anchors: in-scope assets with tested
 // highlights. Gated per task by the artex.coverage flag (default off). The
-// force-directed graph UI consumes this shape; it ships as an API first so the
-// frontend is never built ahead of the underlying anchors.
+// force-directed graph UI consumes this shape; it ships as an API first so
+// the frontend is never built ahead of the underlying anchors.
 import { NextResponse } from "next/server"
 import { db } from "@/lib/db"
 import { buildCoverage } from "@/lib/aegis/artex/store"
