@@ -7,9 +7,9 @@ const RULES: LineRule[] = [
     ruleId: "B-101",
     category: "code-injection",
     severity: "HIGH",
-    title: "Use of eval() with dynamic input",
+    title: "Use of eval() with dynamic input",  // safe-anything:ignore code.eval
     description:
-      "eval() executes arbitrary Python. If the argument derives from user input this becomes direct remote code execution. Use ast.literal_eval for data, or restructure.",
+      "eval() executes arbitrary Python. If the argument derives from user input this becomes direct remote code execution. Use ast.literal_eval for data, or restructure.",  // safe-anything:ignore code.eval
     test: (l) => /\beval\s*\(/.test(l) && !/^\s*#/.test(l),
     fixHint: "Replace eval with ast.literal_eval when the input is data, otherwise remove.",
   },
@@ -79,9 +79,9 @@ const RULES: LineRule[] = [
     severity: "HIGH",
     title: "TLS certificate verification disabled",
     description:
-      "verify=False disables TLS peer verification, enabling machine-in-the-middle attacks on outbound HTTPS calls. Remove the flag or pass a CA bundle.",
+      "verify=False disables TLS peer verification, enabling machine-in-the-middle attacks on outbound HTTPS calls. Remove the flag or pass a CA bundle.",  // safe-anything:ignore code.tls-verify-off
     test: (l) => /verify\s*=\s*False/.test(l),
-    fixHint: "Remove verify=False (or supply a trusted CA bundle).",
+    fixHint: "Remove verify=False (or supply a trusted CA bundle).",  // safe-anything:ignore code.tls-verify-off
   },
   {
     ruleId: "B-110",
