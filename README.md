@@ -95,8 +95,9 @@ commit — or the bundled fixtures:
   `shell=True`), weak MD5 hashing, insecure `pickle`/`yaml.load`, TLS verification disabled,
   CVE-pinned dependencies (flask 0.12.2, pyyaml 3.12, ...), an unhandled exception, unclosed
   files, and an offline pytest suite (`tests/test_smoke.py`).
-- `sample://clean-service` — mostly-clean payments service with three residual hygiene findings
-  and one documented false positive.
+- `sample://clean-service` — mostly-clean payments service with two residual hygiene findings:
+  a non-security MD5 idempotency checksum (`service.py`) and the Pillow advisory
+  GHSA-rr9w-vmjp-9cg9, which currently has no fixed release.
 
 ## Pipeline
 
@@ -200,6 +201,8 @@ on a planted defect.
 | `redact-fail-closed` | redaction at the egress boundary: every scanner-flagged literal (GL-007 keywords incl. `passwd`/`pwd`, AWS keys, Slack webhooks, PEM blocks) is collected and masked; benign URLs survive | exhaustive |
 | `gate-fail-closed` | the decision gate end to end: no suppressed, protected-path or budget-refused finding is ever auto-remediated; every finding lands in exactly one terminal bucket | exhaustive |
 | `engine-gate-wiring` | the engine actually routes through the verified gate (entry + per-attempt calls, per-finding attempt counts, all four terminal escalations) | sampled |
+| `artex-scope-gate-fail-closed` | the ARTEX scope + approval gate: no tool call reaches the executor unless the task flag is on, the target is a program asset, an INCLUDE rule matches and no EXCLUDE does (excluded overrides included); out-of-scope is auto-denied and never queued for a human; every decision writes an attributable audit row; only a pending row can be settled, exactly once | exhaustive |
+| `artex-orchestrator-terminates` | the ARTEX planner/worker loop: chains dispatch only after prerequisites complete across stateless wake-ups, a round with nothing left dispatches zero (terminal), the engine refuses to run with the per-task flag off, claims are exactly-once, out-of-scope intents are denied pre-execution with a denial trace, no tool runner means intents exhaust without writing facts | exhaustive |
 
 **What the proofs do not cover** (kept honest): each model bounds its input grid and says so in
 its assumptions; the wall clock is frozen (`budgetCheck` reads `Date.now()`, checkers pin
@@ -208,6 +211,54 @@ the gate model — at runtime they are held to the four sandbox gates instead; o
 transport and presentation code is waived in the ledger with recorded reasons. The methodology is
 the [100x engineer skill](https://github.com/DeadInternetStudios/100x-engineer-skill) (MIT),
 copied into `.claude/skills/` with its license and notice.
+
+## ARTEX orchestration integration (gated autonomous exploration)
+
+AEGIS adopts the orchestration architecture of [ARTEX](https://github.com/baarai/artex) (AGPL-3.0,
+adopted as architecture only — **no ARTEX code is vendored**; see
+`docs/ARTEX-Integration-Audit-and-Plan.md` for the full concept map, gap analysis and license
+posture). The split is the same two linked graphs:
+
+- **Asset graph** (shared across tasks): `Program -> ScopeRule/Asset` with system-computed dedup
+  keys and derived parent links. Agents never submit scope or assets.
+- **Exploration graph** (per task): `Task -> ExplorationNode/Edge` (`goal/intent/fact/finding/hint`
+  over `spawns/derived_from/yields/proves`) plus `ExplorationAnchor(node, asset)` — the coverage
+  primitive.
+
+Every worker action passes the **approval gate** before execution
+(`src/lib/aegis/artex/gate.ts`): the target must be an asset of the task's program, an INCLUDE rule
+must match, and no EXCLUDE rule may (the denylist overrides inclusion). Out-of-scope requests are
+auto-denied — they never reach the human queue. High-risk or non-allowlisted tools queue as pending
+`ToolApproval` rows with full scope evidence, and every decision is attributable (agent, intent,
+tool, matched rules, decider, timestamp). The planner/worker loop (`orchestrator.ts`) is
+**manually triggered only** — there is no background or scheduled execution anywhere — and the only
+registered tool runner is `repo.scan`, which launches the existing AEGIS audit pipeline against an
+in-scope repo asset and links the run back to its task.
+
+**Feature flags (per task, all default off — pass them when creating a task):**
+
+| Flag | Gates | How to enable |
+|---|---|---|
+| `artex.gate` | scope resolution + the approval queue for one task | `POST /api/artex/tasks { programId, goal, flags: {"artex.gate": true} }` |
+| `artex.engine` | the manual planner trigger for one task | same body with `"artex.engine": true` (implies the gate check on every call) |
+| `artex.coverage` | the read-only coverage report API | same body with `"artex.coverage": true` |
+
+**API surface** (all operator-driven; agents have no write path to programs or scope):
+
+- `POST/GET /api/artex/programs` — create a program with INCLUDE/EXCLUDE scope rules and seed assets
+- `POST/GET /api/artex/tasks` — create a task (goal, per-task flags, optional prerequisite-aware todolist)
+- `POST /api/artex/tasks/:id/step` — manual trigger: run 1..5 bounded planner rounds
+- `GET /api/artex/approvals?status=pending` + `POST /api/artex/approvals/:id` — the human approval queue
+- `GET /api/artex/coverage?taskId=` — in-scope assets with tested/untested highlights (anchor-built)
+
+**Rollback**: every new model is additive (the only existing-table change is a nullable
+`Run.taskId`); `scripts/artex-rollback.sql` drops the integration tables in dependency order.
+
+**Deferred by design** (recorded in the audit document, Section 9): MITM traffic-recording proxy
+(recommends mitmproxy as a separate service — needs dependency sign-off), autonomous/scheduled
+triggering (needs explicit risk-posture sign-off), live bug-bounty program onboarding (needs the
+RBAC follow-up first; today every decision records a free-form `decidedBy`), and the force-directed
+coverage UI (the JSON API above ships first, per the do-not-build-ahead rule).
 
 ## Limitations (honest scope)
 
