@@ -1,0 +1,14 @@
+# AEGIS — safe-anything ignore list (adds to what .gitignore skips).
+#
+# Intentional vulnerable fixtures: the bundled sample repos are the AEGIS
+# scanner's own test targets (vuln-blog is deliberately riddled; clean-service
+# carries two documented residual hygiene findings — a non-security MD5
+# idempotency checksum and the Pillow advisory with no fixed release).
+# Their findings are exercised by the pipeline smoke scripts, not repo-hygiene
+# defects.
+samples/
+
+# Session artifacts — untracked and gitignored; kept here as a second fence.
+tool-results/
+.zscripts/
+upload/
