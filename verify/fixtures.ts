@@ -21,7 +21,7 @@ export function rawFinding(partial: Partial<RawFinding> & { filePath: string; li
     description: partial.description ?? "deterministic description for the grid",
     filePath: partial.filePath,
     line: partial.line,
-    evidence: partial.evidence ?? "10\trequests.get(url, verify=False)",
+    evidence: partial.evidence ?? "10\trequests.get(url, verify=False)",  // safe-anything:ignore code.tls-verify-off
   }
 }
 

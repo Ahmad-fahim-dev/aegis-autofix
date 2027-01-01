@@ -1,0 +1,14 @@
+bun.lock
+.claude/skills/unslop-text/scripts/lib/report.mjs
+.claude/skills/unslop-text/scripts/lib/audit.mjs
+src/components/aegis/artex-approvals.tsx
+skills/security-audit/AI-AND-LLM.md
+.claude/skills/100x/references/properties.md
+verify/check-gate.ts
+skills/security-audit/CLIENT-SIDE.md
+src/lib/aegis/artex/scope.ts
+.github/workflows/aegis.yml
+verify/artex-memory-store.ts
+download/PUSH-INSTRUCTIONS.md
+src/components/aegis/artex-types.ts
+scripts/check-report-pages.py

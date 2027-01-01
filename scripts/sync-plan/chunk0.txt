@@ -1,0 +1,17 @@
+download/README.md
+download/safe-anything-rescan-1-finding.json
+scripts/artex-rollback.sql
+scripts/dep-graph.py
+scripts/sync-plan/chunk0.txt
+scripts/sync-plan/chunkA.txt
+scripts/sync-plan/chunkB.txt
+scripts/sync-plan/chunkC.txt
+scripts/sync-plan/chunkD.txt
+scripts/sync-plan/pushlist.txt
+scripts/sync-plan/textfiles.txt
+src/app/api/artex/approvals/route.ts
+src/app/api/artex/coverage/route.ts
+src/app/api/artex/tasks/[id]/route.ts
+tests/artex-schema-roundtrip.ts
+verify/fixtures.ts
+verify/run-all.ts

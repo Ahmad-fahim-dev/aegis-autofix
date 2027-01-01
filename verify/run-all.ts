@@ -3,7 +3,7 @@
 // and prints a summary. Exit 1 if any check failed.
 import { spawn } from "child_process"
 
-const CHECKS = ["check-policy.ts", "check-dedup.ts", "check-triage.ts", "check-redact.ts", "check-gate.ts", "check-engine-wiring.ts"]
+const CHECKS = ["check-policy.ts", "check-dedup.ts", "check-triage.ts", "check-redact.ts", "check-gate.ts", "check-engine-wiring.ts", "check-artex-scope.ts", "check-artex-orchestrator.ts"]
 
 const results: Array<{ name: string; ok: boolean; ms: number }> = []
 for (const name of CHECKS) {
