@@ -10,7 +10,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// One pipeline execution: Scan -> Triage -> Remediation -> Verify -> Report
+// One pipeline execution: Scan -> Triage -> Remediate -> Verify -> Report
 model Run {
   id            String   @id @default(cuid())
   repoUrl       String
