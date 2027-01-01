@@ -48,7 +48,7 @@ function skipDoctype(source, open) {
 }
 
 export const ANDROID_PROBLEMS = {
-  apostrophe: 'an apostrophe is not escaped. Android\'s string guide asks for \\' or double quotes around the whole string',
+  apostrophe: 'an apostrophe is not escaped. Android\'s string guide asks for \\\' or double quotes around the whole string',
   quote: 'a double quote is not escaped, so Android drops it from the text. Write \\"',
 };
 
