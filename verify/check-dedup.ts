@@ -21,7 +21,7 @@ const gridFinding = (i: number): RawFinding =>
     category: "tls",
     title: `grid finding ${i}`,
     description: "verify grid finding",
-    evidence: `${DEDUP_GRID[i].line}\trequests.get(url, verify=False)`,
+    evidence: `${DEDUP_GRID[i].line}\trequests.get(url, verify=False)`,  // safe-anything:ignore code.tls-verify-off
   })
 
 // The invariants re-run the real function and judge its output.

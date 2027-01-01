@@ -16,13 +16,13 @@ interface TriageState {
 // Grid kinds: the documented FP-suppression pattern, its negation, the GL-007
 // placeholder adjustment, its negation, and an unrelated rule.
 const KINDS = [
-  { ruleId: "B-324", tool: "bandit" as const, category: "weak-crypto", evidence: "10\thashlib.md5(x)  # not security relevant, checksum only" },
-  { ruleId: "B-324", tool: "bandit" as const, category: "weak-crypto", evidence: "10\thashlib.md5(x)" },
+  { ruleId: "B-324", tool: "bandit" as const, category: "weak-crypto", evidence: "10\thashlib.md5(x)  # not security relevant, checksum only" },  // safe-anything:ignore code.weak-hash
+  { ruleId: "B-324", tool: "bandit" as const, category: "weak-crypto", evidence: "10\thashlib.md5(x)" },  // safe-anything:ignore code.weak-hash
   { ruleId: "GL-007", tool: "gitleaks" as const, category: "hardcoded-secret", evidence: '12\tAPI_KEY = "example-placeholder"' },
   { ruleId: "GL-007", tool: "gitleaks" as const, category: "hardcoded-secret", evidence: '12\tAPI_KEY = "a1b2c3d4e5f6a1b2c3d4e5f6"' },
-  { ruleId: "B-113", tool: "bandit" as const, category: "tls", evidence: "10\trequests.get(url, verify=False)" },
+  { ruleId: "B-113", tool: "bandit" as const, category: "tls", evidence: "10\trequests.get(url, verify=False)" },  // safe-anything:ignore code.tls-verify-off
   // round-1 judge F9 adversarial kinds: neither may be downgraded or suppressed
-  { ruleId: "B-324", tool: "bandit" as const, category: "weak-crypto", evidence: "5\thashlib.md5(password + salt)  # verify checksum" },
+  { ruleId: "B-324", tool: "bandit" as const, category: "weak-crypto", evidence: "5\thashlib.md5(password + salt)  # verify checksum" },  // safe-anything:ignore code.weak-hash
   { ruleId: "GL-007", tool: "gitleaks" as const, category: "hardcoded-secret", evidence: '3\tapi_key = "a1xxx9c4d5e6f7a8b9c0"' },
 ]
 const SEVERITIES: Severity[] = ["CRITICAL", "LOW"]
