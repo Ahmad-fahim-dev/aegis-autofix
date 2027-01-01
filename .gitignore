@@ -64,5 +64,13 @@ db/
 *.db-journal
 *.sqlite
 
+# safe-anything gate output (audit:hygiene / CI artifact); the baseline IS tracked
+safe-anything.sarif
+
 # AEGIS skill-audit artifacts (runtime output of the vendored Cloudflare skill)
 /.aegis-audit/
+
+# session artifacts — never track scan/tool output or repo snapshots
+/tool-results/
+/.zscripts/
+/upload/
