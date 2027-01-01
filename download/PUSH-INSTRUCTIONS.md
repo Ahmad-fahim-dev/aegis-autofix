@@ -29,7 +29,7 @@ made from it. Consequences:
 - **Key config files** — PR #13 (`sync/c1-core`): `.gitignore` (with `*.bundle` rule),
   `prisma/schema.prisma`, `scripts/dev-services.sh`, this file (rev.3).
 - **ARTEX API routes + unslop-text xml.mjs** — PR #14 (`sync/c2-final`).
-- **Verify integrity unit + doc/config corrections** — PR #15 (`sync/c3-priority`, 2027-01-02).
+- **Verify integrity unit + doc/config corrections** — PR #17 (`sync/c3-priority`, 2027-01-02).
   Every file below was verified byte-identical to the sandbox tree by git blob SHA
   before the merge:
   - `verify/ledger.tsv` (35 rows incl. both ARTEX proofs) + `verify/check-dedup.ts`,
